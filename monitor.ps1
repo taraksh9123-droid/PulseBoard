@@ -1,7 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add('http://localhost:8765/')
+$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 8765)
 try { $listener.Start() }
 catch {
   Write-Error "Could not start Pulseboard on http://localhost:8765/. $($_.Exception.Message)"
@@ -104,9 +103,8 @@ function Get-Hardware {
   }
   foreach ($disk in @(Get-CimInstance Win32_DiskDrive)) {
     $size = [math]::Round([double]$disk.Size / 1GB, 0)
-    $physical = Get-PhysicalDisk | Where-Object { $_.FriendlyName -eq $disk.Model } | Select-Object -First 1
-    $media = if ($physical.MediaType -match 'SSD') { 'SSD' } elseif ($physical.MediaType -match 'HDD') { 'HDD' } elseif ($disk.MediaType -match 'SSD|Solid') { 'SSD' } elseif ($disk.MediaType -match 'HDD') { 'HDD' } else { 'DRIVE' }
-    $interface = if ($physical.BusType -and $physical.BusType -ne 'Unknown') { $physical.BusType } elseif ($disk.InterfaceType) { $disk.InterfaceType } else { 'Interface unavailable' }
+    $media = if ($disk.MediaType -match 'SSD|Solid') { 'SSD' } elseif ($disk.MediaType -match 'HDD') { 'HDD' } else { 'DRIVE' }
+    $interface = if ($disk.InterfaceType) { $disk.InterfaceType } else { 'Interface unavailable' }
     $parts += @{ type = 'STORAGE'; name = "$media · $size GB"; detail = "$($disk.Model) · $interface · $($disk.DeviceID)" }
   }
   foreach ($adapter in @(Get-CimInstance Win32_VideoController)) { $memory = if ($adapter.AdapterRAM) { " $([math]::Round([double]$adapter.AdapterRAM / 1GB, 1)) GB" } else { '' }; $parts += @{ type = 'GRAPHICS'; name = $adapter.Name; detail = "VRAM$memory · Driver $($adapter.DriverVersion)" } }
@@ -119,7 +117,8 @@ function Get-Hardware {
 function Get-Payload {
   $now = [datetime]::UtcNow
   if ($null -eq $script:hardwareCache -or ($now - $script:hardwareCacheTime).TotalMinutes -ge 30) {
-    $script:hardwareCache = @(Get-Hardware)
+    try { $script:hardwareCache = @(Get-Hardware) }
+    catch { $script:hardwareCache = @() }
     $script:hardwareCacheTime = $now
   }
   if ($null -eq $script:sensorCache -or ($now - $script:sensorCacheTime).TotalSeconds -ge 3) {
@@ -147,36 +146,49 @@ function Get-Payload {
   } | ConvertTo-Json -Depth 5 -Compress
 }
 
-function Send-Response($Context, [int]$StatusCode, [string]$ContentType, [string]$Body) {
-  $Context.Response.StatusCode = $StatusCode
-  $Context.Response.ContentType = $ContentType
-  $Context.Response.Headers['Cache-Control'] = 'no-store'
-  $Context.Response.Headers['Access-Control-Allow-Origin'] = '*'
-  $bytes = [Text.Encoding]::UTF8.GetBytes($Body)
-  $Context.Response.ContentLength64 = $bytes.Length
-  $Context.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-  $Context.Response.Close()
+function Send-Response($Client, [int]$StatusCode, [string]$ContentType, [string]$Body) {
+  $reason = switch ($StatusCode) {
+    200 { 'OK'; break }
+    404 { 'Not Found'; break }
+    500 { 'Internal Server Error'; break }
+    default { 'Error' }
+  }
+  $bodyBytes = [Text.Encoding]::UTF8.GetBytes($Body)
+  $head = "HTTP/1.1 $StatusCode $reason`r`nContent-Type: $ContentType`r`nCache-Control: no-store`r`nAccess-Control-Allow-Origin: *`r`nContent-Length: $($bodyBytes.Length)`r`nConnection: close`r`n`r`n"
+  $headBytes = [Text.Encoding]::ASCII.GetBytes($head)
+  $stream = $Client.GetStream()
+  $stream.Write($headBytes, 0, $headBytes.Length)
+  $stream.Write($bodyBytes, 0, $bodyBytes.Length)
+  $stream.Flush()
+  $Client.Close()
 }
 
-while ($listener.IsListening) {
-  $context = $null
+while ($true) {
+  $client = $null
   try {
-    $context = $listener.GetContext()
-    $path = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath)
+    $client = $listener.AcceptTcpClient()
+    $stream = $client.GetStream()
+    $requestBytes = New-Object byte[] 4096
+    $requestLength = $stream.Read($requestBytes, 0, $requestBytes.Length)
+    if ($requestLength -le 0) { $client.Close(); continue }
+    $requestText = [Text.Encoding]::ASCII.GetString($requestBytes, 0, $requestLength)
+    $requestLine = $requestText.Split("`r`n")[0]
+    $parts = $requestLine.Split(' ')
+    $path = [Uri]::UnescapeDataString(([Uri]::new("http://127.0.0.1$($parts[1])")).AbsolutePath)
     if ($path -eq '/health') {
-      Send-Response $context 200 'application/json; charset=utf-8' '{"status":"ok"}'
+      Send-Response $client 200 'application/json; charset=utf-8' '{"status":"ok"}'
       continue
     }
     if ($path -eq '/api/metrics') {
       $body = Get-Payload
-      Send-Response $context 200 'application/json; charset=utf-8' $body
+      Send-Response $client 200 'application/json; charset=utf-8' $body
       continue
     }
 
     $relativePath = if ($path -eq '/') { 'index.html' } else { $path.TrimStart('/') }
     $file = [IO.Path]::GetFullPath((Join-Path $root $relativePath))
     if (-not $file.StartsWith("$root\", [StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $file -PathType Leaf)) {
-      Send-Response $context 404 'text/plain; charset=utf-8' 'Not found'
+      Send-Response $client 404 'text/plain; charset=utf-8' 'Not found'
       continue
     }
     $contentType = switch ([IO.Path]::GetExtension($file).ToLowerInvariant()) {
@@ -188,14 +200,14 @@ while ($listener.IsListening) {
       default { 'application/octet-stream' }
     }
     $body = [IO.File]::ReadAllText($file)
-    Send-Response $context 200 $contentType $body
+    Send-Response $client 200 $contentType $body
   }
   catch {
     $message = $_.Exception.Message
     Write-Warning "Request failed: $message"
-    if ($context -and $context.Response.OutputStream.CanWrite) {
-      try { Send-Response $context 500 'application/json; charset=utf-8' '{"error":"Monitor request failed"}' }
-      catch { $context.Response.Close() }
+    if ($client -and $client.Connected) {
+      try { Send-Response $client 500 'application/json; charset=utf-8' '{"error":"Monitor request failed"}' }
+      catch { $client.Close() }
     }
   }
 }

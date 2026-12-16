@@ -175,7 +175,9 @@ async function refresh() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const endpoint = window.location.protocol === 'file:' ? 'http://localhost:8765/api/metrics' : '/api/metrics';
+    const endpoint = window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname)
+      ? 'http://127.0.0.1:8765/api/metrics'
+      : '/api/metrics';
     const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`Monitor returned HTTP ${response.status}`);
     update(await response.json());
