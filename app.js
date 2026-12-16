@@ -8,8 +8,6 @@ let pollTimer = null;
 let monitorOnline = false;
 const refreshIntervalMs = 1000;
 const retryIntervalMs = 5000;
-const isHostedStaticPage = window.location.protocol === 'https:' &&
-  !['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 function setText(id, value) { $(id).textContent = value; }
 function setSensorStatus(id, available) {
@@ -158,26 +156,10 @@ async function refresh() {
   const requestStartedAt = performance.now();
   clearTimeout(pollTimer);
   $('refresh-button').disabled = true;
-  if (isHostedStaticPage) {
-    monitorOnline = false;
-    setText('connection-label', 'Monitor offline · open locally');
-    setText('refresh-rate', 'Local monitor required');
-    setText('updated-at', 'Waiting for local monitor');
-    $('connection-dot').classList.add('is-offline');
-    updateUtilizationChart('cpu', null);
-    updateUtilizationChart('gpu', null);
-    updateMiniChart('memory', null);
-    updateMiniChart('disk', null);
-    refreshInFlight = false;
-    $('refresh-button').disabled = false;
-    return;
-  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const endpoint = window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname)
-      ? 'http://127.0.0.1:8765/api/metrics'
-      : '/api/metrics';
+    const endpoint = 'http://127.0.0.1:8765/api/metrics';
     const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`Monitor returned HTTP ${response.status}`);
     update(await response.json());
