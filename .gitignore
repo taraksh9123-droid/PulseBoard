@@ -1,0 +1,18 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor workspace files
+.vscode/*
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+
+# Temporary and log files
+*.log
+*.tmp
+
+# Generated installer builds
+/dist/

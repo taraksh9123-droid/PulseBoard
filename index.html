@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e12">
+  <meta name="description" content="A live, local dashboard for your PC's CPU, GPU, memory, disk, network, and processes.">
+  <title>Pulseboard | System performance</title>
+  <link rel="icon" href="Pulseboard.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><img class="brand-mark" src="Pulseboard.svg" alt=""><span>Pulseboard</span></div>
+      <div class="topbar-meta"><span class="live-dot" id="connection-dot"></span><span id="connection-label">Local monitor</span><span class="updated" id="updated-at">Waiting for data</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-mark"></span> SYSTEM OVERVIEW</p>
+          <h1>Your PC,<br><em>in real time.</em></h1>
+        </div>
+      </section>
+
+      <section class="hero-grid">
+        <article class="telemetry-panel cpu-panel">
+          <div class="panel-label"><span class="sensor-icon"><span class="device-glyph">C</span> PROCESSOR</span><span class="sensor-status" id="cpu-status">Reading sensor</span></div>
+          <div class="metric-main"><div><div class="metric-caption">UTILIZATION</div><strong class="util-value" id="cpu-use">--%</strong></div><div class="temp-chip"><span class="temp-value" id="cpu-temp">--</span><sup>°C</sup><small id="cpu-name">Processor temperature</small></div></div>
+          <svg class="util-chart cpu-chart is-empty" viewBox="0 0 320 82" role="img" aria-label="CPU utilization history for the last minute">
+            <defs><linearGradient id="cpu-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67f0b0" stop-opacity=".38"></stop><stop offset="100%" stop-color="#67f0b0" stop-opacity="0"></stop></linearGradient></defs>
+            <path class="chart-grid" d="M26 10H316 M26 38H316 M26 66H316"></path>
+            <text class="chart-axis-label" x="0" y="13">100%</text><text class="chart-axis-label" x="5" y="41">50%</text><text class="chart-axis-label" x="13" y="69">0</text>
+            <path class="chart-area" id="cpu-chart-area"></path>
+            <path class="chart-glow" id="cpu-chart-glow"></path>
+            <path class="chart-line" id="cpu-chart-line"></path>
+            <circle class="chart-dot" id="cpu-chart-dot" r="3.5"></circle>
+            <text class="chart-empty-label" x="170" y="42" text-anchor="middle">Waiting for utilization data</text>
+          </svg>
+          <div class="chart-caption"><span>60 seconds ago</span><span>Now</span></div>
+        </article>
+        <article class="telemetry-panel gpu-panel">
+          <div class="panel-label"><span class="sensor-icon"><span class="device-glyph">G</span> GRAPHICS</span><span class="sensor-status" id="gpu-status">Reading sensor</span></div>
+          <div class="metric-main"><div><div class="metric-caption">UTILIZATION</div><strong class="util-value" id="gpu-use">--%</strong></div><div class="temp-chip"><span class="temp-value" id="gpu-temp">--</span><sup>°C</sup><small id="gpu-name">Graphics temperature</small></div></div>
+          <svg class="util-chart gpu-chart is-empty" viewBox="0 0 320 82" role="img" aria-label="GPU utilization history for the last minute">
+            <defs><linearGradient id="gpu-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#83b9ff" stop-opacity=".4"></stop><stop offset="100%" stop-color="#83b9ff" stop-opacity="0"></stop></linearGradient></defs>
+            <path class="chart-grid" d="M26 10H316 M26 38H316 M26 66H316"></path>
+            <text class="chart-axis-label" x="0" y="13">100%</text><text class="chart-axis-label" x="5" y="41">50%</text><text class="chart-axis-label" x="13" y="69">0</text>
+            <path class="chart-area" id="gpu-chart-area"></path>
+            <path class="chart-glow" id="gpu-chart-glow"></path>
+            <path class="chart-line" id="gpu-chart-line"></path>
+            <circle class="chart-dot" id="gpu-chart-dot" r="3.5"></circle>
+            <text class="chart-empty-label" x="170" y="42" text-anchor="middle">GPU sensor unavailable</text>
+          </svg>
+          <div class="chart-caption"><span>60 seconds ago</span><span>Now</span></div>
+        </article>
+      </section>
+
+      <section class="stats-section">
+        <div class="section-heading"><div><p class="section-kicker">AT A GLANCE</p><h2>System performance</h2></div><div class="dashboard-controls"><span id="refresh-rate">Live · 1s target</span><button id="refresh-button" type="button">Refresh</button><button id="pause-button" type="button" aria-pressed="false">Pause</button></div></div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>MEMORY</span></div>
+            <strong id="memory-use">--%</strong>
+            <div class="stat-sub"><span id="memory-detail">-- / -- GB</span><span id="memory-free">-- GB free</span></div>
+            <svg class="mini-chart memory-mini-chart" viewBox="0 0 300 48" role="img" aria-label="Memory usage history for the last minute">
+              <defs><linearGradient id="memory-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#83b9ff" stop-opacity=".32"></stop><stop offset="100%" stop-color="#83b9ff" stop-opacity="0"></stop></linearGradient></defs>
+              <path class="mini-grid" d="M2 12H298 M2 26H298 M2 40H298"></path>
+              <path class="mini-area" id="memory-chart-area"></path>
+              <path class="mini-glow" id="memory-chart-glow"></path>
+              <path class="mini-line" id="memory-chart-line"></path>
+              <circle class="mini-dot" id="memory-chart-dot" r="2.5"></circle>
+            </svg>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>DISK ACTIVITY</span></div>
+            <strong id="disk-use">--%</strong>
+            <div class="stat-sub"><span>System drive</span><span id="disk-state">Waiting</span></div>
+            <svg class="mini-chart disk-mini-chart" viewBox="0 0 300 48" role="img" aria-label="Disk activity history for the last minute">
+              <defs><linearGradient id="disk-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffae70" stop-opacity=".34"></stop><stop offset="100%" stop-color="#ffae70" stop-opacity="0"></stop></linearGradient></defs>
+              <path class="mini-grid" d="M2 12H298 M2 26H298 M2 40H298"></path>
+              <path class="mini-area" id="disk-chart-area"></path>
+              <path class="mini-glow" id="disk-chart-glow"></path>
+              <path class="mini-line" id="disk-chart-line"></path>
+              <circle class="mini-dot" id="disk-chart-dot" r="2.5"></circle>
+            </svg>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>NETWORK</span></div>
+            <strong id="network-speed">--</strong>
+            <div class="stat-sub"><span>Combined throughput</span><span id="network-state">Waiting</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="process-section"><div class="section-heading"><div><p class="section-kicker">RESOURCE USAGE</p><h2>Top processes</h2></div><span>Sorted by CPU</span></div><div class="process-list" id="process-list"><div class="process-row placeholder">Waiting for the local monitor...</div></div></section>
+      <section class="hardware-section"><div class="section-heading"><div><p class="section-kicker">YOUR MACHINE</p><h2>Hardware inventory</h2></div><span>Detected components</span></div><div class="hardware-list" id="hardware-list"><div class="hardware-row placeholder"><span class="empty-mark">+</span><span><strong>Waiting for hardware details</strong><small>Start the local monitor to inspect your installed parts.</small></span></div></div></section>
+      <footer><span>Pulseboard</span><span>Temperatures require a supported hardware sensor provider.</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

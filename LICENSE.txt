@@ -1,0 +1,41 @@
+PULSEBOARD SOFTWARE LICENSE
+
+Copyright (c) 2026 Pulseboard. All rights reserved.
+
+This software, including its source code, user interface, documentation, and
+related files, is proprietary. By installing, copying, or using Pulseboard, you
+agree to the following terms.
+
+1. Permission to use
+
+Pulseboard grants you a limited, non-exclusive, non-transferable permission to
+install and use copies of Pulseboard that you have lawfully obtained, for your
+personal use or your organization's internal use.
+
+2. Restrictions
+
+You may not modify or create derivative works of Pulseboard, or copy,
+redistribute, publish, sublicense, rent, lease, or sell Pulseboard or any part
+of it. Nothing in this license transfers ownership of Pulseboard to you.
+
+3. Third-party software
+
+Optional hardware-monitoring tools are separate products and are not included
+with Pulseboard. Their own licenses and terms apply.
+
+4. No warranty
+
+Pulseboard is provided "as is" to the extent permitted by applicable law.
+Nothing in this license excludes rights or remedies that cannot lawfully be
+excluded.
+
+5. Term
+
+This permission ends if you materially violate these terms. When it ends, you
+must stop using Pulseboard and delete copies you control, except where keeping
+a copy is required by law.
+
+6. General
+
+This license does not replace any mandatory consumer rights or other
+protections that apply to you under local law.
