@@ -52,7 +52,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\monitor.ps1
 ```
 
-Opening `index.html` directly without the monitor shows the dashboard's preview/offline state; live metrics require the local PowerShell server.
+Opening `index.html` directly without the monitor shows browser-visible device information. Full system metrics require the local PowerShell server.
 
 ## Access Pulseboard from another device
 
@@ -84,11 +84,13 @@ For a new release, update `MyAppVersion` in `packaging\Pulseboard.iss`, build an
 
 ## Privacy
 
-The monitor listens on `localhost` and gathers metrics from the PC where it runs. It does not send those metrics to an external service. The page currently requests its fonts from Google Fonts, which means the browser contacts Google to load them; no performance metrics are sent in that request. Process names and hardware details are served to the local browser, so avoid sharing screenshots or recordings if they reveal information you consider private.
+The hosted dashboard works without an app and only shows limited information Chrome exposes to websites, such as logical processor count and approximate device-memory class when available. Chrome does not grant websites access to full system CPU/GPU load, temperatures, disk activity, memory use, or process lists, even after a permission prompt.
+
+The optional Windows monitor listens on all network interfaces so devices on the same LAN can connect. It serves process names and hardware details without authentication; use it only on a trusted network and stop it when not needed. Metrics are not sent to an external service. The page requests fonts from Google Fonts, so the browser contacts Google to load them; performance metrics are not included in that request.
 
 ## GitHub Pages
 
-GitHub Pages can serve the static dashboard files, but it cannot run the Windows PowerShell monitor. A Pages deployment therefore shows the offline/preview state rather than live metrics. To see live data, run the project on the Windows PC you want to monitor.
+GitHub Pages serves the static dashboard and works from a link in Chrome on supported devices. It shows only browser-visible estimates for the device opening the link. For full system metrics, run the Windows monitor locally; GitHub Pages cannot run it.
 
 ## License
 
