@@ -88,7 +88,7 @@ function Get-Hardware {
   $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
   if ($computer) { $parts += @{ type = 'SYSTEM'; name = "$($computer.Manufacturer) $($computer.Model)"; detail = "BIOS $($bios.SMBIOSBIOSVersion)" } }
   if ($board) { $parts += @{ type = 'MOTHERBOARD'; name = "$($board.Manufacturer) $($board.Product)"; detail = 'Motherboard' } }
-  if ($cpu) { $parts += @{ type = 'PROCESSOR'; name = $cpu.Name.Trim(); detail = "$($cpu.NumberOfCores) cores / $($cpu.NumberOfLogicalProcessors) threads · $([math]::Round($cpu.MaxClockSpeed / 1000, 2)) GHz" } }
+  if ($cpu) { $parts += @{ type = 'PROCESSOR'; name = $cpu.Name.Trim(); detail = "$($cpu.NumberOfCores) cores / $($cpu.NumberOfLogicalProcessors) threads | $([math]::Round($cpu.MaxClockSpeed / 1000, 2)) GHz" } }
   $memoryModules = @(Get-CimInstance Win32_PhysicalMemory)
   $script:installedMemoryBytes = [double](($memoryModules | Measure-Object -Property Capacity -Sum).Sum)
   foreach ($module in $memoryModules) {
@@ -99,18 +99,18 @@ function Get-Hardware {
     $model = ([string]$module.PartNumber).Trim()
     $modelName = (@($manufacturer, $model) | Where-Object { $_ -and $_ -notmatch '^0+$' }) -join ' '
     if (-not $modelName) { $modelName = 'Memory module model unavailable' }
-    $parts += @{ type = 'MEMORY'; name = $modelName; detail = "$kind · $capacity GB · $speed · Slot $($module.DeviceLocator)" }
+    $parts += @{ type = 'MEMORY'; name = $modelName; detail = "$kind | $capacity GB | $speed | Slot $($module.DeviceLocator)" }
   }
   foreach ($disk in @(Get-CimInstance Win32_DiskDrive)) {
     $size = [math]::Round([double]$disk.Size / 1GB, 0)
     $media = if ($disk.MediaType -match 'SSD|Solid') { 'SSD' } elseif ($disk.MediaType -match 'HDD') { 'HDD' } else { 'DRIVE' }
     $interface = if ($disk.InterfaceType) { $disk.InterfaceType } else { 'Interface unavailable' }
-    $parts += @{ type = 'STORAGE'; name = "$media · $size GB"; detail = "$($disk.Model) · $interface · $($disk.DeviceID)" }
+    $parts += @{ type = 'STORAGE'; name = "$media | $size GB"; detail = "$($disk.Model) | $interface | $($disk.DeviceID)" }
   }
-  foreach ($adapter in @(Get-CimInstance Win32_VideoController)) { $memory = if ($adapter.AdapterRAM) { " $([math]::Round([double]$adapter.AdapterRAM / 1GB, 1)) GB" } else { '' }; $parts += @{ type = 'GRAPHICS'; name = $adapter.Name; detail = "VRAM$memory · Driver $($adapter.DriverVersion)" } }
+  foreach ($adapter in @(Get-CimInstance Win32_VideoController)) { $memory = if ($adapter.AdapterRAM) { " $([math]::Round([double]$adapter.AdapterRAM / 1GB, 1)) GB" } else { '' }; $parts += @{ type = 'GRAPHICS'; name = $adapter.Name; detail = "VRAM$memory | Driver $($adapter.DriverVersion)" } }
   foreach ($adapter in @(Get-CimInstance Win32_NetworkAdapter | Where-Object { $_.PhysicalAdapter -eq $true -and $_.NetConnectionID })) {
     $speed = if ($adapter.Speed -and [double]$adapter.Speed -lt 1e12) { "$([math]::Round([double]$adapter.Speed / 1e6, 0)) Mbps" } else { 'Speed unavailable' }
-    $parts += @{ type = 'NETWORK'; name = $adapter.Name; detail = "$($adapter.NetConnectionID) · $speed" }
+    $parts += @{ type = 'NETWORK'; name = $adapter.Name; detail = "$($adapter.NetConnectionID) | $speed" }
   }
   return $parts
 }
