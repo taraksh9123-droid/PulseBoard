@@ -1,12 +1,17 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 8765)
+$listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, 8765)
 try { $listener.Start() }
 catch {
   Write-Error "Could not start Pulseboard on http://localhost:8765/. $($_.Exception.Message)"
   exit 1
 }
-Write-Host 'Pulseboard running at http://localhost:8765'
+$lanAddresses = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+  Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } |
+  Select-Object -ExpandProperty IPAddress)
+Write-Host 'Pulseboard running at:'
+Write-Host '  http://localhost:8765'
+foreach ($address in $lanAddresses) { Write-Host "  http://$address:8765" }
 
 function Get-Sensors {
   $temperatures = @{ cpu = @{ value = $null; available = $false; label = 'CPU sensor unavailable' }; gpu = @{ value = $null; available = $false; label = 'GPU sensor unavailable' } }

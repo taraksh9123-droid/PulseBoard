@@ -58,7 +58,7 @@
       </section>
 
       <section class="stats-section">
-        <div class="section-heading"><div><p class="section-kicker">AT A GLANCE</p><h2>System performance</h2></div><div class="dashboard-controls"><span id="refresh-rate">Live · 1s target</span><button id="refresh-button" type="button">Refresh</button><button id="pause-button" type="button" aria-pressed="false">Pause</button></div></div>
+        <div class="section-heading"><div><p class="section-kicker">AT A GLANCE</p><h2>System performance</h2></div>        <div class="dashboard-controls"><span id="refresh-rate">Live · 1s target</span><button id="monitor-button" type="button">Monitor setup</button><button id="refresh-button" type="button">Refresh</button><button id="pause-button" type="button" aria-pressed="false">Pause</button></div></div>
         <div class="stats-grid">
           <article class="stat-card">
             <div class="stat-top"><span>MEMORY</span></div>
@@ -99,6 +99,20 @@
       <footer><span>Pulseboard</span><span>Temperatures require a supported hardware sensor provider.</span></footer>
     </main>
   </div>
-  <script src="app.js?v=20261216"></script>
+  <dialog class="monitor-dialog" id="monitor-dialog">
+    <form method="dialog" id="monitor-form">
+      <h3>Connect to a monitor</h3>
+      <p>Enter the Pulseboard address shown in the monitor window, for example <strong>http://192.168.1.50:8765</strong>. The device must be on the same Wi-Fi or network.</p>
+      <label>
+        MONITOR ADDRESS
+        <input id="monitor-address" type="url" inputmode="url" placeholder="http://192.168.1.50:8765" autocomplete="off">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="monitor-reset">Use this device</button>
+        <button type="submit" value="save">Save &amp; connect</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="app.js?v=20261217"></script>
 </body>
 </html>

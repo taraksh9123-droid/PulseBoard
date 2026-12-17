@@ -54,6 +54,15 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 Opening `index.html` directly without the monitor shows the dashboard's preview/offline state; live metrics require the local PowerShell server.
 
+## Access Pulseboard from another device
+
+1. Start Pulseboard on the Windows PC.
+2. The monitor window displays both `http://localhost:8765` and its Wi-Fi/LAN address, such as `http://192.168.1.50:8765`.
+3. On a phone or Mac on the same network, open that LAN address.
+4. Alternatively, open the hosted dashboard and use **Monitor setup** to enter the Windows PC's LAN address.
+
+The hosted dashboard must use a monitor address reachable from the viewing device. If the page is hosted over HTTPS, some browsers may block plain HTTP monitor connections; opening the LAN address directly is the most reliable option on phones and Macs.
+
 ## Build the Windows installer
 
 1. Install [Inno Setup 6](https://jrsoftware.org/isinfo.php) on a Windows build machine.

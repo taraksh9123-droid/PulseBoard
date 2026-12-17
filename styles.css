@@ -165,6 +165,23 @@ main { padding-bottom: 12px; }
 .empty-mark { width: 27px; height: 27px; display: grid; flex: 0 0 auto; place-items: center; border: 1px dashed #41565d; border-radius: 8px; color: var(--mint); font-size: 16px; }
 footer { display: flex; justify-content: space-between; gap: 12px; padding: 30px 0 22px; color: var(--dim); font: 8px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 
+.monitor-dialog {
+  width: min(440px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #10191f;
+  color: var(--text);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+}
+.monitor-dialog::backdrop { background: rgba(3, 8, 10, .78); backdrop-filter: blur(5px); }
+.monitor-dialog form { display: grid; gap: 14px; padding: 22px; }
+.monitor-dialog h3 { margin: 0; font-size: 18px; }
+.monitor-dialog p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.monitor-dialog label { display: grid; gap: 7px; color: var(--muted); font: 9px var(--mono); letter-spacing: .08em; }
+.monitor-dialog input { width: 100%; border: 1px solid #33484f; border-radius: 8px; background: #0a1115; color: var(--text); padding: 11px 12px; font: 12px var(--mono); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dialog-actions button { border: 1px solid #2a3b42; border-radius: 7px; background: #121c21; color: #c9d7da; padding: 8px 11px; font: 9px var(--mono); cursor: pointer; }
+
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 36px, 600px); }
   .intro { padding-top: 38px; }

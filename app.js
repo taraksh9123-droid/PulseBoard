@@ -8,6 +8,44 @@ let pollTimer = null;
 let monitorOnline = false;
 const refreshIntervalMs = 1000;
 const retryIntervalMs = 5000;
+const monitorStorageKey = 'pulseboard-monitor-address';
+const queryMonitor = new URLSearchParams(window.location.search).get('monitor');
+
+function normalizeMonitorAddress(address) {
+  if (!address) return '';
+  try {
+    const url = new URL(address.trim());
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    url.pathname = '';
+    url.search = '';
+    url.hash = '';
+    return url.toString().replace(/\/$/, '');
+  } catch {
+    return '';
+  }
+}
+
+function getMonitorAddress() {
+  const fromQuery = normalizeMonitorAddress(queryMonitor);
+  if (fromQuery) return fromQuery;
+  const saved = normalizeMonitorAddress(localStorage.getItem(monitorStorageKey));
+  if (saved) return saved;
+  if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return window.location.origin;
+  }
+  return 'http://127.0.0.1:8765';
+}
+
+function monitorEndpoint() {
+  return `${getMonitorAddress()}/api/metrics`;
+}
+
+function saveMonitorAddress(address) {
+  const normalized = normalizeMonitorAddress(address);
+  if (!normalized) return false;
+  localStorage.setItem(monitorStorageKey, normalized);
+  return true;
+}
 
 function setText(id, value) { $(id).textContent = value; }
 function setSensorStatus(id, available) {
@@ -159,7 +197,7 @@ async function refresh() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const endpoint = 'http://127.0.0.1:8765/api/metrics';
+    const endpoint = monitorEndpoint();
     const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`Monitor returned HTTP ${response.status}`);
     update(await response.json());
@@ -187,6 +225,26 @@ async function refresh() {
 }
 
 $('refresh-button').addEventListener('click', () => refresh());
+$('monitor-button').addEventListener('click', () => {
+  $('monitor-address').value = getMonitorAddress();
+  $('monitor-dialog').showModal();
+});
+$('monitor-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (saveMonitorAddress($('monitor-address').value)) {
+    $('monitor-dialog').close();
+    refresh();
+  } else {
+    $('monitor-address').setCustomValidity('Enter a valid http:// or https:// monitor address.');
+    $('monitor-address').reportValidity();
+  }
+});
+$('monitor-address').addEventListener('input', (event) => event.currentTarget.setCustomValidity(''));
+$('monitor-reset').addEventListener('click', () => {
+  localStorage.removeItem(monitorStorageKey);
+  $('monitor-dialog').close();
+  refresh();
+});
 $('pause-button').addEventListener('click', (event) => {
   autoRefresh = !autoRefresh;
   event.currentTarget.textContent = autoRefresh ? 'Pause' : 'Resume';
