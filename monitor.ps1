@@ -11,7 +11,7 @@ $lanAddresses = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyCont
   Select-Object -ExpandProperty IPAddress)
 Write-Host 'Pulseboard running at:'
 Write-Host '  http://localhost:8765'
-foreach ($address in $lanAddresses) { Write-Host "  http://$address:8765" }
+foreach ($address in $lanAddresses) { Write-Host ("  http://{0}:8765" -f $address) }
 
 function Get-Sensors {
   $temperatures = @{ cpu = @{ value = $null; available = $false; label = 'CPU sensor unavailable' }; gpu = @{ value = $null; available = $false; label = 'GPU sensor unavailable' } }
